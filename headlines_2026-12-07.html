@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Headlines Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #f8fafc;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 1400px; margin: 0 auto; }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 20px;
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .timestamp {
+            color: #94a3b8;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .section {
+            margin-bottom: 50px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(56, 189, 248, 0.3);
+        }
+
+        .section-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #e2e8f0;
+        }
+
+        .section-badge {
+            background: rgba(56, 189, 248, 0.2);
+            color: #38bdf8;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 24px;
+        }
+
+        .outlet-card {
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(148, 163, 184, 0.15);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+
+        .outlet-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px -4px rgba(0, 0, 0, 0.5);
+            border-color: rgba(56, 189, 248, 0.4);
+        }
+
+        .outlet-card.success {
+            border-top: 3px solid #22c55e;
+        }
+
+        .outlet-card.error {
+            border-top: 3px solid #ef4444;
+            opacity: 0.7;
+        }
+
+        .outlet-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+        }
+
+        .outlet-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .outlet-name:hover {
+            color: #38bdf8;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 10px rgba(34, 197, 94, 0.5);
+        }
+
+        .status-dot.error {
+            background: #ef4444;
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+        }
+
+        .headline {
+            margin-bottom: 16px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .headline:last-child {
+            margin-bottom: 0;
+        }
+
+        .headline-thumb {
+            flex-shrink: 0;
+            width: 100px;
+            height: 65px;
+            border-radius: 8px;
+            object-fit: cover;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        .headline-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .headline-label {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #38bdf8;
+            background: rgba(56, 189, 248, 0.15);
+            padding: 3px 10px;
+            border-radius: 4px;
+            margin-bottom: 6px;
+        }
+
+        .headline-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #f1f5f9;
+            text-decoration: none;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            line-height: 1.4;
+            margin-bottom: 4px;
+        }
+
+        .headline-title:hover {
+            color: #38bdf8;
+            text-decoration: underline;
+        }
+
+        .headline-desc {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .empty-state {
+            padding: 12px;
+            text-align: center;
+            color: #64748b;
+            font-size: 0.85rem;
+            font-style: italic;
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 8px;
+            border: 1px dashed rgba(148, 163, 184, 0.2);
+        }
+
+        .error-msg {
+            margin-top: 12px;
+            padding: 10px 12px;
+            background: rgba(127, 29, 29, 0.4);
+            border-left: 3px solid #ef4444;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            color: #fca5a5;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 1.8rem; }
+            .grid { grid-template-columns: 1fr; }
+            .headline { flex-direction: column; }
+            .headline-thumb { width: 100%; height: 120px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📰 Financial News Dashboard</h1>
+            <div class="timestamp">Last updated: December 07, 2026 at 09:06</div>
+        </header>
+
+        <section class="section">
+            <div class="section-header">
+                <h2 class="section-title">🇮🇱 Israeli Markets</h2>
+                <span class="section-badge">5 sources</span>
+            </div>
+            <div class="grid">
+<div class="outlet-card success">
+    <div class="outlet-header">
+        <a href="https://www.globes.co.il" class="outlet-name" target="_blank">Globes</a>
+        <span class="status-dot success"></span>
+    </div>
+    <div class="headline">
+        <img src="https://res.cloudinary.com/globes/image/upload/t_800X392/v1796572122/800_taosg9.jpg" class="headline-thumb" onerror="this.style.display='none'" alt="">
+        <div class="headline-content">
+            <span class="headline-label">top</span>
+            <a href="https://www.globes.co.il/news/article.aspx?did=1001566448" class="headline-title" target="_blank">מצעד פרקליטי-העל שמרכיבים את הממשלה הבאה</a>
+            <div class="headline-desc">גלובס</div>
+        </div>
+    </div>
+    <div class="headline">
+        <div class="headline-content">
+            <span class="headline-label">markets</span>
+            <a href="https://www.globes.co.il/portal/?fid=4969" class="headline-title" target="_blank">ריכוז תוצאות המסחר במניות והמירים</a>
+        </div>
+    </div>
+</div>
+<div class="outlet-card success">
+    <div class="outlet-header">
+        <a href="https://www.themarker.com" class="outlet-name" target="_blank">TheMarker</a>
+        <span class="status-dot success"></span>
+    </div>
+    <div class="headline">
+        <img src="https://img.haarets.co.il/bs/000001a2-4d25-dee8-a5be-edad1a470000/d7/78/e13fc4cf4dffa755528828408998/341587.jpg?precrop=2400,1395,x0,y0&width=1200&height=630&cmsprod" class="headline-thumb" onerror="this.style.display='none'" alt="">
+        <div class="headline-content">
+            <span class="headline-label">top</span>
+            <a href="https://www.themarker.com/news/politics/2026-12-07/ty-article/.premium/000001a2-4d25-dee8-a5be-edad1a470000" class="headline-title" target="_blank">כולם חיכו ל"עלה בידי" של איזנקוט, אבל זה היה ערב ישראלי עצוב</a>
+            <div class="headline-desc">קשה לשמוח על הקמת ממשלת המיעוט של איזנקוט, שבעטיה ישראל תמשיך להסתכסך עם עצמה ■ אבל זו תהיה ממשלה עם שרים שבאו לעבוד, ויש לה סיכוי להחזיר את המדינה לשפיות שאבדה לה בשנות כהונתו הארוכה של נתניהו</div>
+        </div>
+    </div>
+    <div class="headline">
+        <img src="https://img.haarets.co.il/bs/000001a2-45b1-df29-afbb-7ffd914a0000/51/21/9d7b7020427890d98b4ef01281c0/383950.jpg?precrop=2274,1322,x30,y333&width=1200&height=630&cmsprod" class="headline-thumb" onerror="this.style.display='none'" alt="">
+        <div class="headline-content">
+            <span class="headline-label">markets</span>
+            <a href="https://www.themarker.com/markets/2026-12-06/ty-article/.highlight/000001a2-45b1-df29-afbb-7ffd914a0000" class="headline-title" target="_blank">"רצו באמוק לעסקה בלי שום סיבה": הקרב על צים חוזר — ומעלה סימני שאלה</a>
+            <div class="headline-desc">רגע לפני שהאפאג־לויד וקרן פימי מגישות למדינה מתווה מתוקן לרכישה, מתברר שתחזיות החברה כיום שונות לחלוטין מאלה שהיו בעת ביצוע העסקה ■ דירקטוריון צים: "חל שינוי בתנאי השוק שלא ניתן היה לצפות בחתימה" ■ שבע שאלות קשות על פוטנציאל ניגוד העניינים, התזמון התמוה — וקופת המזומנים האדירה שיקבלו הרוכשים</div>
+        </div>
+    </div>
+</div>
+<div class="outlet-card success">
+    <div class="outlet-header">
+        <a href="https://www.calcalist.co.il" class="outlet-name" target="_blank">Calcalist</a>
+        <span class="status-dot success"></span>
+    </div>
+    <div class="headline">
+        <div class="headline-content">
+            <span class="headline-label">top</span>
+            <a href="https://news.google.com/rss/articles/CBMiYEFVX3lxTE5CVTM2QnpFUFBMSEZfdTJSbzdqVERDdUF2dlRDNXZwWkFkMFdaUm41UmNMdldtSE9lTnB4MmN1Y1c4LWF3WHQ0eGVrMTgwREwwV3lWZEtiTjJMU2IxOGxocw?oc=5" class="headline-title" target="_blank">כלכליסט - חדשות הכלכלה, שוק ההון, הייטק ונדל"ן בישראל | כלכליסט - כלכליסט</a>
+        </div>
+    </div>
+    <div class="headline">
+        <div class="headline-content">
+            <span class="headline-label">markets</span>
+            <a href="https://news.google.com/rss/articles/CBMiY0FVX3lxTE01NzlfaXlucnFWeDBWREZFTEptWW9xS01sYjdGT1k4QXY0UnBwdnpQcjR3MWxZQmMzODVYcTJHS0UtZlphZmxOWlVpRzBJWkp1bUtLTUZJRzJ5blZiT1ZQVFpPWQ?oc=5" class="headline-title" target="_blank">הכיר את אחוזת בית מבפנים, ועכשיו הוא רוצה להקים בורסת נגזרים משלו - כלכליסט</a>
+        </div>
+    </div>
+</div>
+<div class="outlet-card success">
+    <div class="outlet-header">
+        <a href="https://www.bizportal.co.il" class="outlet-name" target="_blank">Bizportal</a>
+        <span class="status-dot success"></span>
+    </div>
+    <div class="headline">
+        <img src="https://res.cloudinary.com/bizportal/image/upload/t_art1200/giflib/news/rsPhoto/sz_280/rsz_870_420_anukra.jpg" class="headline-thumb" onerror="this.style.display='none'" alt="">
+        <div class="headline-content">
+            <span class="headline-label">top</span>
+            <a href="https://www.bizportal.co.il/calculators/news/article/20051986" class="headline-title" target="_blank">כמה כסף צריך כדי לפרוש בגיל 50? מחשבון</a>
+            <div class="headline-desc">טבלה ומחשבון מראים כמה כסף נדרש בכל גיל פרישה, מ-40 ועד 67 - זה אפשרי, אבל יש לזה גם חסרונות</div>
+        </div>
+    </div>
+    <div class="headline">
+        <img src="https://res.cloudinary.com/bizportal/image/upload/t_art1200/giflib/news/rsPhoto/sz_158/rsz_870_420_ishpro_planet_615.jpg" class="headline-thumb" onerror="this.style.display='none'" alt="">
+        <div class="headline-content">
+            <span class="headline-label">markets</span>
+            <a href="https://www.bizportal.co.il/capitalmarket/news/article/20051981" class="headline-title" target="_blank">בני מנשה מנהל מגעים לרכישת פלאנט תמורת 600 מיליון שקל</a>
+            <div class="headline-desc">המפיק והאמרגן עומד בראש קבוצת משקיעים שמעוניינת בכל 110 האולמות של הרשת. בכוונתה לשלב בהם מופעי סטנדאפ והופעות בשעות שבהן הביקוש לסרטים נמוך</div>
+        </div>
+    </div>
+</div>
+<div class="outlet-card success">
+    <div class="outlet-header">
+        <a href="https://www.ynet.co.il" class="outlet-name" target="_blank">Ynet Economy</a>
+        <span class="status-dot success"></span>
+    </div>
+    <div class="headline">
+        <img src="https://ynet-pic1.yit.co.il/picserver6/crop_images/2026/12/02/Skq20vpJQe/Skq20vpJQe_142_0_2038_1148_0_large.jpg" class="headline-thumb" onerror="this.style.display='none'" alt="">
+        <div class="headline-content">
+            <span class="headline-label">top</span>
+            <a href="https://www.ynet.co.il/economy/article/skmegcmxml" class="headline-title" target="_blank">180 מיליון שקל: השרים של איזנקוט יוותרו על הכנסת - וזה יעלה לציבור הון תועפות</a>
+            <div class="headline-desc">עם הקמת הממשלה צפויים להיכנס לכנסת כ-20 ח"כים "נורבגים", במקום שרים שיתפטרו מהמשכן וימשיכו לקבל שכר ותנאים של שרים. האם מדובר בהחלטה שתיטיב עם הציבור או בסידור ג'ובים, וכמה כל ח"כ כזה עולה? וגם: המוקש הפוליטי שמחכה לאיזנקוט</div>
+        </div>
+    </div>
+    <div class="headline">
+        <img src="https://ynet-pic1.yit.co.il/picserver6/crop_images/2026/12/06/ryHRehzgXe/ryHRehzgXe_0_0_1672_941_0_large.jpg" class="headline-thumb" onerror="this.style.display='none'" alt="">
+        <div class="headline-content">
+            <span class="headline-label">markets</span>
+            <a href="https://www.ynet.co.il/economy/article/yokra14981161" class="headline-title" target="_blank">האישה הראשונה בתפקיד ונער האוצר שהתפטר בפיצוץ: הצמד שינהל את המשק</a>
+            <div class="headline-desc">אם גדי אייזנקוט אכן ירכיב את הממשלה הבאה - בשני התפקידים החשובים בניהול הכלכלה יכהנו ח"כים חדשים: לירן אבישר בן-חורין תעמוד בראש משרד האוצר, שאול מרידור, יהיה שר הכלכלה. וגם: כיצד ישפיע המתח המובנה בין שני המשרדים על כניסתם לתפקיד בנקודה קריטית למשק לאחר מלחמה ארוכה?</div>
+        </div>
+    </div>
+</div>
+
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-header">
+                <h2 class="section-title">🌍 Global Markets</h2>
+                <span class="section-badge">5 sources</span>
+            </div>
+            <div class="grid">
+<div class="outlet-card success">
+    <div class="outlet-header">
+        <a href="https://www.jpost.com" class="outlet-name" target="_blank">Jerusalem Post Business</a>
+        <span class="status-dot success"></span>
+    </div>
+    <div class="headline">
+        <img src="https://images.jpost.com/image/upload/f_auto,fl_lossy/q_auto/c_fill,g_faces:center,h_720,w_1280/749512" class="headline-thumb" onerror="this.style.display='none'" alt="">
+        <div class="headline-content">
+            <span class="headline-label">top</span>
+            <a href="https://www.jpost.com/business-and-innovation/tech-and-start-ups/article-917308" class="headline-title" target="_blank">New Israeli unicorn: AI healthcare provider operating in America | The Jerusalem Post</a>
+            <div class="headline-desc">Antidote Health, a company specializing in an AI-first model, reached a $ 1.2 billion valuation following its latest Series A funding round.</div>
+        </div>
+    </div>
+    <div class="headline">
+        <img src="https://images.jpost.com/image/upload/f_auto,fl_lossy/q_auto/c_fill,g_faces:center,h_720,w_1280/749512" class="headline-thumb" onerror="this.style.display='none'" alt="">
+        <div class="headline-content">
+            <span class="headline-label">markets</span>
+            <a href="https://www.jpost.com/business-and-innovation/tech-and-start-ups/article-917308" class="headline-title" target="_blank">New Israeli unicorn: AI healthcare provider operating in America | The Jerusalem Post</a>
+            <div class="headline-desc">Antidote Health, a company specializing in an AI-first model, reached a $ 1.2 billion valuation following its latest Series A funding round.</div>
+        </div>
+    </div>
+</div>
+<div class="outlet-card success">
+    <div class="outlet-header">
+        <a href="https://www.bloomberg.com" class="outlet-name" target="_blank">Bloomberg</a>
+        <span class="status-dot success"></span>
+    </div>
+    <div class="headline">
+        <div class="headline-content">
+            <span class="headline-label">top</span>
+            <a href="https://www.bloomberg.com/news/articles/2026-12-06/asia-stocks-may-track-us-peers-lower-on-ai-worries-markets-wrap" class="headline-title" target="_blank">Stocks Drop as AI Trade Faces Scrutiny, Bonds Fall: Markets Wrap</a>
+        </div>
+    </div>
+    <div class="headline">
+        <div class="headline-content">
+            <span class="headline-label">markets</span>
+            <a href="https://www.bloomberg.com/news/live-blog/2026-12-07/ftse-100-live-updates-us-trading-hours-ai-stocks-standard-chart-what-s-moving-uk-markets-right-now-markets-today-mxcx01ns" class="headline-title" target="_blank">FTSE 100 Live: UK Stocks Poised to Join Equity Drop on AI Worries</a>
+        </div>
+    </div>
+</div>
+<div class="outlet-card success">
+    <div class="outlet-header">
+        <a href="https://www.reuters.com" class="outlet-name" target="_blank">Reuters</a>
+        <span class="status-dot success"></span>
+    </div>
+    <div class="headline">
+        <div class="headline-content">
+            <span class="headline-label">markets</span>
+            <a href="https://news.google.com/rss/articles/CBMiqgFBVV95cUxNMDRLNzlkUEttb2VuWUFCUTBLV2NndWxvd2pzb0FQN1lfRGtyTEF1WlZEVTVXSVBEMEZ5aFFlNlJDMWhHTFNteWxPakJlc0FCbUUyMHpyYWJ2Vy1RSkhPUlY5cFVxNUFPYzYxenNCc011WkdsSkhRaElIYW95UFFZTWdpU0xEckJ6V2ZEaklLMmtFdTJrMzZtVi1hY0gySlVjOUJOUVhxMXo5QQ?oc=5" class="headline-title" target="_blank">Indian stocks rise, bonds fall as RBI intensifies inflation fight with jumbo hike</a>
+        </div>
+    </div>
+</div>
+<div class="outlet-card success">
+    <div class="outlet-header">
+        <a href="https://www.wsj.com" class="outlet-name" target="_blank">Wall Street Journal</a>
+        <span class="status-dot success"></span>
+    </div>
+    <div class="headline">
+        <div class="headline-content">
+            <span class="headline-label">top</span>
+            <a href="https://news.google.com/rss/articles/CBMimgFBVV95cUxQa0JYZmhXaFpRODJVMTV5TUJBQlVXeTAxMGlIRGlzM2RKY0dfUkt2UlhZSVNzd1ZPYWdPVmR6UGhLdnlDa25CNm00dEtqN0hvN0R4Mmo5MFE1U1VFdUtOTi1QXzhOaWJFZm1RNXRnYTF2SFZqUGoxelJmZFZrcW0zcnZtcUNWc3hWdUFqelVIblFRYzNOa2x4NTFB?oc=5" class="headline-title" target="_blank">The Bond Market Is Flashing a New Warning on AI</a>
+        </div>
+    </div>
+    <div class="headline">
+        <div class="headline-content">
+            <span class="headline-label">markets</span>
+            <a href="https://news.google.com/rss/articles/CBMingFBVV95cUxPNWNObzZJMTluRTBqM0hueUNScWRfaWxxY2VTeWhvWFNGcTJ6NEZEN25Qc2Vvd0x1S012QXBwM3liaENEWnd0VEhKal9NUGxjWlUwTHVuQUVtZWlRQ0E4OVB0Rk8wS2VFcFY1dUczOW9sMXNEY25oZHZLZXIySDNZV05jZUtzOE54eFpIWU16cmVaTl9fQ19ENWdCSENuUQ?oc=5" class="headline-title" target="_blank">Asian Markets Turn Lower as Crypto Crash Revives AI Fears</a>
+        </div>
+    </div>
+</div>
+<div class="outlet-card success">
+    <div class="outlet-header">
+        <a href="https://www.cnbc.com" class="outlet-name" target="_blank">CNBC</a>
+        <span class="status-dot success"></span>
+    </div>
+    <div class="headline">
+        <img src="https://image.cnbcfm.com/api/v1/image/108228651-1763585732393-gettyimages-2246902897-ah808798.jpeg?v=1779394127&w=1920&h=1080" class="headline-thumb" onerror="this.style.display='none'" alt="">
+        <div class="headline-content">
+            <span class="headline-label">top</span>
+            <a href="https://www.cnbc.com/2026/12/04/cftc-prediction-market-event-contract-rule.html" class="headline-title" target="_blank">CFTC finalizes rules for reviewing prediction-market event contracts</a>
+            <div class="headline-desc">The CFTC finalized a framework for deciding when prediction-market event contracts, including sports contracts, are contrary to the public interest.</div>
+        </div>
+    </div>
+    <div class="headline">
+        <img src="https://image.cnbcfm.com/api/v1/image/108565157-1796433450814-1796428833869-3ED3-WEEK-THAT-WAS-120426.jpg?v=1796433452&w=1920&h=1080" class="headline-thumb" onerror="this.style.display='none'" alt="">
+        <div class="headline-content">
+            <span class="headline-label">markets</span>
+            <a href="https://www.cnbc.com/video/2026/12/04/the-week-that-was-december-4-2026.html" class="headline-title" target="_blank">The Week That Was: December 4, 2026</a>
+            <div class="headline-desc">CNBC's Dom Chu looks ahead to what are likely to be next week's top business and financial stories.</div>
+        </div>
+    </div>
+</div>
+
+            </div>
+        </section>
+
+    </div>
+</body>
+</html>
