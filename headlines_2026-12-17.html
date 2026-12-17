@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Headlines Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #f8fafc;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 1400px; margin: 0 auto; }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 20px;
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .timestamp {
+            color: #94a3b8;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .section {
+            margin-bottom: 50px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(56, 189, 248, 0.3);
+        }
+
+        .section-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #e2e8f0;
+        }
+
+        .section-badge {
+            background: rgba(56, 189, 248, 0.2);
+            color: #38bdf8;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 24px;
+        }
+
+        .outlet-card {
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(148, 163, 184, 0.15);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+
+        .outlet-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px -4px rgba(0, 0, 0, 0.5);
+            border-color: rgba(56, 189, 248, 0.4);
+        }
+
+        .outlet-card.success {
+            border-top: 3px solid #22c55e;
+        }
+
+        .outlet-card.error {
+            border-top: 3px solid #ef4444;
+            opacity: 0.7;
+        }
+
+        .outlet-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+        }
+
+        .outlet-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .outlet-name:hover {
+            color: #38bdf8;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 10px rgba(34, 197, 94, 0.5);
+        }
+
+        .status-dot.error {
+            background: #ef4444;
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+        }
+
+        .headline {
+            margin-bottom: 16px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .headline:last-child {
+            margin-bottom: 0;
+        }
+
+        .headline-thumb {
+            flex-shrink: 0;
+            width: 100px;
+            height: 65px;
+            border-radius: 8px;
+            object-fit: cover;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        .headline-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .headline-label {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #38bdf8;
+            background: rgba(56, 189, 248, 0.15);
+            padding: 3px 10px;
+            border-radius: 4px;
+            margin-bottom: 6px;
+        }
+
+        .headline-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #f1f5f9;
+            text-decoration: none;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            line-height: 1.4;
+            margin-bottom: 4px;
+        }
+
+        .headline-title:hover {
+            color: #38bdf8;
+            text-decoration: underline;
+        }
+
+        .headline-desc {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .empty-state {
+            padding: 12px;
+            text-align: center;
+            color: #64748b;
+            font-size: 0.85rem;
+            font-style: italic;
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 8px;
+            border: 1px dashed rgba(148, 163, 184, 0.2);
+        }
+
+        .error-msg {
+            margin-top: 12px;
+            padding: 10px 12px;
+            background: rgba(127, 29, 29, 0.4);
+            border-left: 3px solid #ef4444;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            color: #fca5a5;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 1.8rem; }
+            .grid { grid-template-columns: 1fr; }
+            .headline { flex-direction: column; }
+            .headline-thumb { width: 100%; height: 120px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📰 Financial News Dashboard</h1>
+            <div class="timestamp">Last updated: December 17, 2026 at 09:04</div>
+        </header>
+
+        <section class="section">
+            <div class="section-header">
+                <h2 class="section-title">🇮🇱 Israeli Markets</h2>
+                <span class="section-badge">5 sources</span>
+            </div>
+            <div class="grid">
+<div class="outlet-card success">
+    <div class="outlet-header">
+        <a href="https://www.globes.co.il" class="outlet-name" target="_blank">Globes</a>
+        <span class="status-dot success"></span>
+    </div>
+    <div class="headline">
+        <img src="https://res.cloudinary.com/globes/image/upload/t_800X392/v1745919653/direct/PULS_qk7ys7.jpg" class="headline-thumb" onerror="this.style.display='none'" alt="">
+        <div class="headline-content">
+            <span class="headline-label">top</span>
+            <a href="https://www.globes.co.il/news/article.aspx?did=1001567864" class="headline-title" target="_blank">7 מיליארד אירו: אלביט בדרך לעסקה הביטחונית הגדולה בתולדות המדינה</a>
+            <div class="headline-desc">גלובס</div>
+        </div>
+    </div>
+    <div class="headline">
+        <div class="headline-content">
+            <span class="headline-label">markets</span>
+            <a href="https://www.globes.co.il/portal/?fid=4969" class="headline-title" target="_blank">ריכוז תוצאות המסחר במניות והמירים</a>
+        </div>
+    </div>
+</div>
+<div class="outlet-card success">
+    <div class="outlet-header">
+        <a href="https://www.themarker.com" class="outlet-name" target="_blank">TheMarker</a>
+        <span class="status-dot success"></span>
+    </div>
+    <div class="headline">
+        <img src="https://img.haarets.co.il/bs/000001a2-82b7-df23-afba-daffc4880000/2b/9f/9b91a1564fcd8d66bf397ae7f68b/459826.jpg?precrop=2400,1395,x0,y105&width=1200&height=630&cmsprod" class="headline-thumb" onerror="this.style.display='none'" alt="">
+        <div class="headline-content">
+            <span class="headline-label">top</span>
+            <a href="https://www.themarker.com/news/security/2026-12-17/ty-article/.premium/000001a2-82b7-df23-afba-daffc4880000" class="headline-title" target="_blank">מינוי פוליטי: ליברמן צירף את איילת שקד לקואליציה – בדרך מפתיעה</a>
+            <div class="headline-desc">לשקד חסר ניסיון בסוגיות שונות שיעמדו לפתחו של תפקיד מנכ"לית משרד הביטחון שאותו תמלא, כמו המאבק על היקפו של תקציב הביטחון והובלת המשא ומתן מול נציגי הממשל האמריקאי בנוגע לגורל הסכם הסיוע לישראל</div>
+        </div>
+    </div>
+    <div class="headline">
+        <img src="https://img.haarets.co.il/bs/000001a2-7e01-d04e-adbf-7f1b22ec0000/16/1c/05aac64b4203a7e647d4d6f2d7c2/164531.jpg?&width=1200&height=630&cmsprod" class="headline-thumb" onerror="this.style.display='none'" alt="">
+        <div class="headline-content">
+            <span class="headline-label">markets</span>
+            <a href="https://www.themarker.com/markets/2026-12-16/ty-article/.highlight/000001a2-7e01-d04e-adbf-7f1b22ec0000" class="headline-title" target="_blank">"קושי משמעותי": הצעת רוכשות צים הוגשה למדינה מעל ראשה של החברה</a>
+            <div class="headline-desc">בלעדי | בצעד חריג, האפאג-לויד וקרן פימי פנו לרשות החברות עם המתווה המעודכן לעסקה בלי שצים נחשפה אליו ■ הרשות דחתה את בקשתן לנהל מולה ישירות את המגעים: "ההתכתבויות יתנהלו במישרין רק מול חברת צים"</div>
+        </div>
+    </div>
+</div>
+<div class="outlet-card success">
+    <div class="outlet-header">
+        <a href="https://www.calcalist.co.il" class="outlet-name" target="_blank">Calcalist</a>
+        <span class="status-dot success"></span>
+    </div>
+    <div class="headline">
+        <div class="headline-content">
+            <span class="headline-label">top</span>
+            <a href="https://news.google.com/rss/articles/CBMiYEFVX3lxTE5CVTM2QnpFUFBMSEZfdTJSbzdqVERDdUF2dlRDNXZwWkFkMFdaUm41UmNMdldtSE9lTnB4MmN1Y1c4LWF3WHQ0eGVrMTgwREwwV3lWZEtiTjJMU2IxOGxocw?oc=5" class="headline-title" target="_blank">כלכליסט - חדשות הכלכלה, שוק ההון, הייטק ונדל"ן בישראל | כלכליסט - כלכליסט</a>
+        </div>
+    </div>
+    <div class="headline">
+        <div class="headline-content">
+            <span class="headline-label">markets</span>
+            <a href="https://news.google.com/rss/articles/CBMiY0FVX3lxTE9OXzBMdFZETlBKRUNTVEhrajVqRll0X1lQekxiMExjR2dvdTNPVmVNdUNrRG1KaXR3Y1JyU2hEcGg3TU16WnVhaDh2OHk3R2d5SkZfWldlazNRd2N2QnpBbU5kSQ?oc=5" class="headline-title" target="_blank">לקראת ההנפקה המתוכננת: בון תור רוכשת חברת היסעים מהצפון ב־130 מיליון שקל - כלכליסט</a>
+        </div>
+    </div>
+</div>
+<div class="outlet-card success">
+    <div class="outlet-header">
+        <a href="https://www.bizportal.co.il" class="outlet-name" target="_blank">Bizportal</a>
+        <span class="status-dot success"></span>
+    </div>
+    <div class="headline">
+        <img src="https://biz-og.avishai-609.workers.dev/t_art1200/giflib/news/rsPhoto/sz_363/bizimg_019dd8369f.jpg" class="headline-thumb" onerror="this.style.display='none'" alt="">
+        <div class="headline-content">
+            <span class="headline-label">top</span>
+            <a href="https://www.bizportal.co.il/capitalmarket/news/article/20053217" class="headline-title" target="_blank">השבבים מושכים את אסיה: טאואר צפויה לזנק 5.7%</a>
+            <div class="headline-desc">הטאייקס מטפס 3.8% והחוזים על הנאסד"ק עולים 1.2%. קמטק צפויה להוסיף 2.4% ונייס 2%</div>
+        </div>
+    </div>
+    <div class="headline">
+        <img src="https://biz-og.avishai-609.workers.dev/t_art1200/giflib/news/rsPhoto/sz_318/%D7%A8%D7%90%D7%95%D7%91%D7%9F_%D7%99%D7%92%D7%90%D7%A0%D7%94_%D7%9E%D7%A0%D7%9B_22%D7%9C_%D7%A7%D7%95%D7%A0%D7%98%D7%99%D7%A0%D7%99%D7%95%D7%90%D7%9C_%D7%A6%D7%99%D7%9C%D7%95%D7%9D_%D7%99%D7%97_22%D7%A6.jpeg" class="headline-thumb" onerror="this.style.display='none'" alt="">
+        <div class="headline-content">
+            <span class="headline-label">markets</span>
+            <a href="https://www.bizportal.co.il/capitalmarket/news/article/20053221" class="headline-title" target="_blank">אחרי קיצוץ של 80% בשווי, קונטיניואל אישר את מיזוג שיכון ריט</a>
+            <div class="headline-desc">בעלי המניות אישרו את הכנסת זרוע הדיור להשכרה של שיכון ובינוי לבורסה, עם 835 דירות בשני פרויקטים בשדה דב, והערכת השווי של הקרן הופחתה מ-273 מיליון שקל ל-54.7 מיליון שקל בעקבות דיונים עם רשות ניירות ערך</div>
+        </div>
+    </div>
+</div>
+<div class="outlet-card success">
+    <div class="outlet-header">
+        <a href="https://www.ynet.co.il" class="outlet-name" target="_blank">Ynet Economy</a>
+        <span class="status-dot success"></span>
+    </div>
+    <div class="headline">
+        <img src="https://ynet-pic1.yit.co.il/picserver6/crop_images/2026/11/29/rkgxihK17l/rkgxihK17l_0_0_787_443_0_large.jpg" class="headline-thumb" onerror="this.style.display='none'" alt="">
+        <div class="headline-content">
+            <span class="headline-label">top</span>
+            <a href="https://www.ynet.co.il/economy/article/sydayzgzxe" class="headline-title" target="_blank">כשלים, חובות והנפקה שקרסה: כך הפכה קרפור לעוד תחנה בקללת מגה</a>
+            <div class="headline-desc">כשהנפקת הרשת תקועה ועסקת המכירה לאחים ספיר ממתינה לאישורים, מתגלים הכשלים שהפכו את הבטחת המהפכה הצרפתית לעוד חוליה בשרשרת ההסתבכויות של מגה: מחירים גבוהים, משבר אמון עם הספקים, היעדר יד מכוונת בניהול ובעלים שמחפשים דרך החוצה</div>
+        </div>
+    </div>
+    <div class="headline">
+        <img src="https://ynet-pic1.yit.co.il/picserver6/crop_images/2025/02/26/ByLvqqRh9yg/ByLvqqRh9yg_0_0_1280_721_0_large.jpg" class="headline-thumb" onerror="this.style.display='none'" alt="">
+        <div class="headline-content">
+            <span class="headline-label">markets</span>
+            <a href="https://www.ynet.co.il/economy/article/hjcninewql" class="headline-title" target="_blank">הממשלה החליטה לבטל קיצוץ של 300 מיליון שקל מתקציבי שיקום העוטף והצפון</a>
+            <div class="headline-desc">ממשלת איזנקוט הופכת את ההחלטה מהחודש שעבר: בתום דיון משותף של רוה"מ, שרת האוצר ושרת ההתיישבות ומנהלות תקומה ותנופה, הוחלט לבטל לאלתר את הגריעה מתקציבי שיקום העוטף והצפון. המשמעות: יישמרו במלואם תקציבי החינוך, הבריאות, הדיור וההשכלה הגבוהה</div>
+        </div>
+    </div>
+</div>
+
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-header">
+                <h2 class="section-title">🌍 Global Markets</h2>
+                <span class="section-badge">5 sources</span>
+            </div>
+            <div class="grid">
+<div class="outlet-card success">
+    <div class="outlet-header">
+        <a href="https://www.jpost.com" class="outlet-name" target="_blank">Jerusalem Post Business</a>
+        <span class="status-dot success"></span>
+    </div>
+    <div class="headline">
+        <img src="https://images.jpost.com/image/upload/f_auto,fl_lossy/q_auto/c_fill,g_faces:center,h_720,w_1280/658369" class="headline-thumb" onerror="this.style.display='none'" alt="">
+        <div class="headline-content">
+            <span class="headline-label">top</span>
+            <a href="https://www.jpost.com/business-and-innovation/article-918453" class="headline-title" target="_blank">Bezeq signs NIS 240m. deal with Italian provider for new undersea cable | The Jerusalem Post</a>
+            <div class="headline-desc">Sparkle, the international arm of Telecom Italia, will build and manage the GME system. Bezeq will handle construction and maintenance of the land segment in Israel.</div>
+        </div>
+    </div>
+    <div class="headline">
+        <img src="https://images.jpost.com/image/upload/f_auto,fl_lossy/q_auto/c_fill,g_faces:center,h_720,w_1280/658369" class="headline-thumb" onerror="this.style.display='none'" alt="">
+        <div class="headline-content">
+            <span class="headline-label">markets</span>
+            <a href="https://www.jpost.com/business-and-innovation/article-918453" class="headline-title" target="_blank">Bezeq signs NIS 240m. deal with Italian provider for new undersea cable | The Jerusalem Post</a>
+            <div class="headline-desc">Sparkle, the international arm of Telecom Italia, will build and manage the GME system. Bezeq will handle construction and maintenance of the land segment in Israel.</div>
+        </div>
+    </div>
+</div>
+<div class="outlet-card success">
+    <div class="outlet-header">
+        <a href="https://www.bloomberg.com" class="outlet-name" target="_blank">Bloomberg</a>
+        <span class="status-dot success"></span>
+    </div>
+    <div class="headline">
+        <div class="headline-content">
+            <span class="headline-label">top</span>
+            <a href="https://www.bloomberg.com/news/articles/2026-12-16/asian-stocks-set-for-gains-as-us-tech-firms-rally-markets-wrap" class="headline-title" target="_blank">Stocks Rally on Wave of AI Deals, Bonds Slide: Markets Wrap</a>
+        </div>
+    </div>
+    <div class="headline">
+        <div class="headline-content">
+            <span class="headline-label">markets</span>
+            <a href="https://www.bloomberg.com/news/live-blog/2026-12-17/ftse-100-live-updates-boe-rate-decision-pound-bonds-bailey-burnham-speech-ai-stocks-ecb-what-s-moving-uk-markets-right-now-markets-today" class="headline-title" target="_blank">FTSE 100 Live: Pound Rises Ahead of Bank of England Decision</a>
+        </div>
+    </div>
+</div>
+<div class="outlet-card success">
+    <div class="outlet-header">
+        <a href="https://www.reuters.com" class="outlet-name" target="_blank">Reuters</a>
+        <span class="status-dot success"></span>
+    </div>
+    <div class="headline">
+        <div class="headline-content">
+            <span class="headline-label">top</span>
+            <a href="https://news.google.com/rss/articles/CBMiSEFVX3lxTFB1TmViR1BxSFZva3FBRTB2NmE1dFhGWVFMVzlhdUNwY2tvQW94Qzl5RFBYUUdxS0RMa1JITlM0dGthVklCX2xpZQ?oc=5" class="headline-title" target="_blank">Business News | Today's International Headlines</a>
+        </div>
+    </div>
+    <div class="headline">
+        <div class="headline-content">
+            <span class="headline-label">markets</span>
+            <a href="https://news.google.com/rss/articles/CBMie0FVX3lxTE1PbVRRbzZDZXZrUXNNOVNteFhjMDZlejdqMFREclFDS3V4cGtyQjVSWXlIVUJLVlk1Sk10MmRYZFVsV0hCX0VGR2VSbWQ2WDVZbmVfZVd0ZGdwOHVOWVNTVVVVRTdRSEFqN2o0OGxQTHpUUzBUellvZmZVaw?oc=5" class="headline-title" target="_blank">Stocks sell off with AI shares, bonds get safe-haven bid</a>
+        </div>
+    </div>
+</div>
+<div class="outlet-card success">
+    <div class="outlet-header">
+        <a href="https://www.wsj.com" class="outlet-name" target="_blank">Wall Street Journal</a>
+        <span class="status-dot success"></span>
+    </div>
+    <div class="headline">
+        <div class="headline-content">
+            <span class="headline-label">top</span>
+            <a href="https://news.google.com/rss/articles/CBMioAFBVV95cUxPOFN1TW1VTWhKdjdQSVlDdHJvSjV4VzFLd2hWbzRCWTJXUzBTUFFCNGVkTTgxbXREeHUtRHk2RHBpalZkWjQyOWdPSjBwMkFPNC1vUkJad1g5VVgyWXZGNm9raFkyMlVJMUJjTjk2SjFoMVZPUUI3aXhKeV9fSkhoTEVDSk1yRmkya1RRTDNsNURZczhTT1ZxQjhhOF85NVdq?oc=5" class="headline-title" target="_blank">Markets Are Freaking Out—and That’s Fine With Kevin Warsh</a>
+        </div>
+    </div>
+    <div class="headline">
+        <div class="headline-content">
+            <span class="headline-label">markets</span>
+            <a href="https://news.google.com/rss/articles/CBMisgFBVV95cUxQVDJyU3dWTGtXUjNRYVhmSXdUMGotOE9sNTBUU0lvM2FoWUZjYk1KTjB0Q1NNdlBwdTNfVG9NcEtpSXpMOV80LTE1S2JZUzdGOUFCclFkRnFfNFF2UmV0MTZCTHlRRlVkSFRtOERmcTh1U0oxd2ZCYXVZU2tiYzlzVThhSkIzOEhBOWJaMWhiTUIwOUpxR0pMcldzcFpZMTh4R1V2M21FN2t2aEVNQnM0UXlR?oc=5" class="headline-title" target="_blank">U.S. Stocks Rise as Tech Bounces Back</a>
+        </div>
+    </div>
+</div>
+<div class="outlet-card success">
+    <div class="outlet-header">
+        <a href="https://www.cnbc.com" class="outlet-name" target="_blank">CNBC</a>
+        <span class="status-dot success"></span>
+    </div>
+    <div class="headline">
+        <img src="https://image.cnbcfm.com/api/v1/image/108571093-1797356418611-gettyimages-2309277510-US_STOCKS.jpeg?v=1797356555&w=1920&h=1080" class="headline-thumb" onerror="this.style.display='none'" alt="">
+        <div class="headline-content">
+            <span class="headline-label">top</span>
+            <a href="https://www.cnbc.com/2026/12/16/stock-market-today-live-updates.html" class="headline-title" target="_blank">Stock futures climb as S&P 500 fights to maintain 2026 gains: Live updates</a>
+            <div class="headline-desc">Traders are digesting the tech-led rebound while concerns about rate hikes and cybersecurity continued to weigh on sentiment.</div>
+        </div>
+    </div>
+    <div class="headline">
+        <img src="https://image.cnbcfm.com/api/v1/image/108572740-17974700041797470002-50289565731-1080pnbcnews.jpg?v=1797470003&w=1920&h=1080" class="headline-thumb" onerror="this.style.display='none'" alt="">
+        <div class="headline-content">
+            <span class="headline-label">markets</span>
+            <a href="https://www.cnbc.com/video/2026/12/17/bank-indonesia-follow-fed-hikes-to-keep-rupiah-assets-attractive.html" class="headline-title" target="_blank">Bank Indonesia likely to follow Fed hikes to keep rupiah assets attractive: Economist</a>
+            <div class="headline-desc">S&P Global Ratings' Vishrut Rana says higher yields are drawing some foreign capital back to Indonesia, though demand remains subdued. He expects Bank Indonesia to maintain favorable interest rate differentials with the U.S. to support those inflows.</div>
+        </div>
+    </div>
+</div>
+
+            </div>
+        </section>
+
+    </div>
+</body>
+</html>
