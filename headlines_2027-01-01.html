@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Headlines Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #f8fafc;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 1400px; margin: 0 auto; }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 20px;
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .timestamp {
+            color: #94a3b8;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .section {
+            margin-bottom: 50px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(56, 189, 248, 0.3);
+        }
+
+        .section-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #e2e8f0;
+        }
+
+        .section-badge {
+            background: rgba(56, 189, 248, 0.2);
+            color: #38bdf8;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 24px;
+        }
+
+        .outlet-card {
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(148, 163, 184, 0.15);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+
+        .outlet-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px -4px rgba(0, 0, 0, 0.5);
+            border-color: rgba(56, 189, 248, 0.4);
+        }
+
+        .outlet-card.success {
+            border-top: 3px solid #22c55e;
+        }
+
+        .outlet-card.error {
+            border-top: 3px solid #ef4444;
+            opacity: 0.7;
+        }
+
+        .outlet-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+        }
+
+        .outlet-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .outlet-name:hover {
+            color: #38bdf8;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 10px rgba(34, 197, 94, 0.5);
+        }
+
+        .status-dot.error {
+            background: #ef4444;
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+        }
+
+        .headline {
+            margin-bottom: 16px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .headline:last-child {
+            margin-bottom: 0;
+        }
+
+        .headline-thumb {
+            flex-shrink: 0;
+            width: 100px;
+            height: 65px;
+            border-radius: 8px;
+            object-fit: cover;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        .headline-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .headline-label {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #38bdf8;
+            background: rgba(56, 189, 248, 0.15);
+            padding: 3px 10px;
+            border-radius: 4px;
+            margin-bottom: 6px;
+        }
+
+        .headline-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #f1f5f9;
+            text-decoration: none;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            line-height: 1.4;
+            margin-bottom: 4px;
+        }
+
+        .headline-title:hover {
+            color: #38bdf8;
+            text-decoration: underline;
+        }
+
+        .headline-desc {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .empty-state {
+            padding: 12px;
+            text-align: center;
+            color: #64748b;
+            font-size: 0.85rem;
+            font-style: italic;
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 8px;
+            border: 1px dashed rgba(148, 163, 184, 0.2);
+        }
+
+        .error-msg {
+            margin-top: 12px;
+            padding: 10px 12px;
+            background: rgba(127, 29, 29, 0.4);
+            border-left: 3px solid #ef4444;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            color: #fca5a5;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 1.8rem; }
+            .grid { grid-template-columns: 1fr; }
+            .headline { flex-direction: column; }
+            .headline-thumb { width: 100%; height: 120px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📰 Financial News Dashboard</h1>
+            <div class="timestamp">Last updated: January 01, 2027 at 09:05</div>
+        </header>
+
+        <section class="section">
+            <div class="section-header">
+                <h2 class="section-title">🇮🇱 Israeli Markets</h2>
+                <span class="section-badge">5 sources</span>
+            </div>
+            <div class="grid">
+<div class="outlet-card success">
+    <div class="outlet-header">
+        <a href="https://www.globes.co.il" class="outlet-name" target="_blank">Globes</a>
+        <span class="status-dot success"></span>
+    </div>
+    <div class="headline">
+        <img src="https://res.cloudinary.com/globes/image/upload/t_800X392/v1778769045/direct/%D7%9E%D7%97%D7%A9%D7%91%D7%99%D7%9D-%D7%A4%D7%A8%D7%99%D7%A9%D7%94_ei8ick.jpg" class="headline-thumb" onerror="this.style.display='none'" alt="">
+        <div class="headline-content">
+            <span class="headline-label">top</span>
+            <a href="https://www.globes.co.il/news/article.aspx?did=1001569867" class="headline-title" target="_blank">הצעד שיסדר לכם מיליון ש' פטורים ממס ואיזה חיסכון לפדות ראשון</a>
+            <div class="headline-desc">גלובס</div>
+        </div>
+    </div>
+    <div class="headline">
+        <div class="headline-content">
+            <span class="headline-label">markets</span>
+            <a href="https://www.globes.co.il/portal/?fid=4969" class="headline-title" target="_blank">ריכוז תוצאות המסחר במניות והמירים</a>
+        </div>
+    </div>
+</div>
+<div class="outlet-card success">
+    <div class="outlet-header">
+        <a href="https://www.themarker.com" class="outlet-name" target="_blank">TheMarker</a>
+        <span class="status-dot success"></span>
+    </div>
+    <div class="headline">
+        <img src="https://img.haarets.co.il/bs/000001a2-c746-dc56-a5ef-d77707770000/5b/f8/011548a34ee9bb6e21a19265560b/67834869.JPG?precrop=3880,2256,x0,y166&width=1200&height=630&cmsprod" class="headline-thumb" onerror="this.style.display='none'" alt="">
+        <div class="headline-content">
+            <span class="headline-label">top</span>
+            <a href="https://www.themarker.com/weekend/2027-01-01/ty-article-magazine/.highlight/000001a2-c746-dc56-a5ef-d77707770000" class="headline-title" target="_blank">"הם מחכים כבר 18 שנה להתרסקות, והפסידו מיליונים. השנה האחרונה גן עדן"</a>
+            <div class="headline-desc">למרות נהירת הצעירים לשוק ההון, הירידה במחירי הדירות והמס הגבוה שמוטל על המשקיעים, שיעורם מסך הרוכשים נותר יציב. אלא שלגריפת תשואה ראויה נדרשת כיום מומחיות גבוהה יותר, שלא כולם ניחנים בה. "יש לי חברים שמחכים כבר 18 שנה להתרסקות מחירים, ובינתיים הפסידו מיליונים"</div>
+        </div>
+    </div>
+    <div class="headline">
+        <img src="https://img.haarets.co.il/bs/000001a2-cc02-d607-a7ff-fe1fbc350000/65/31/c67f3ccb4e048a411fc643bc111d/262900.jpg?precrop=2400,1395,x0,y103&width=1200&height=630&cmsprod" class="headline-thumb" onerror="this.style.display='none'" alt="">
+        <div class="headline-content">
+            <span class="headline-label">markets</span>
+            <a href="https://www.themarker.com/markets/2026-12-31/ty-article/.highlight/000001a2-cc02-d607-a7ff-fe1fbc350000" class="headline-title" target="_blank">העלאת דמי הניהול בקרנות תגבה מכם עוד 130 מיליון שקל. ומי הנהנה הגדול?</a>
+            <div class="headline-desc">כמעט כל הגופים שמנהלים קרנות נאמנות הודיעו בשבוע האחרון על העלאה חדה של דמי הניהול בקרנות ב–2027 ■ בחלק מהמקרים דמי הניהול של הקרנות היו אפסיים, כמו בקרן של ילין לפידות, שדמי הניהול קפצו בה פי שלושה, או בקרן של אלטשולר, שדמי הניהול בה קפצו כמעט פי ארבעה ■ אלטשולר שחם: "דמי הניהול תואמים את המקובל בשוק"</div>
+        </div>
+    </div>
+</div>
+<div class="outlet-card success">
+    <div class="outlet-header">
+        <a href="https://www.calcalist.co.il" class="outlet-name" target="_blank">Calcalist</a>
+        <span class="status-dot success"></span>
+    </div>
+    <div class="headline">
+        <div class="headline-content">
+            <span class="headline-label">top</span>
+            <a href="https://news.google.com/rss/articles/CBMiYEFVX3lxTE5CVTM2QnpFUFBMSEZfdTJSbzdqVERDdUF2dlRDNXZwWkFkMFdaUm41UmNMdldtSE9lTnB4MmN1Y1c4LWF3WHQ0eGVrMTgwREwwV3lWZEtiTjJMU2IxOGxocw?oc=5" class="headline-title" target="_blank">כלכליסט - חדשות הכלכלה, שוק ההון, הייטק ונדל"ן בישראל | כלכליסט - כלכליסט</a>
+        </div>
+    </div>
+    <div class="headline">
+        <div class="headline-content">
+            <span class="headline-label">markets</span>
+            <a href="https://news.google.com/rss/articles/CBMiakFVX3lxTE5YMS1TVVVsY1Nncmg1ai04NjdPWFpwVzk0RVhLcWZMdFVVV1RSMGFsRFJiQjA2ZjdDUUVwQV9WR0lJc2pLc3Eta1luQmc2bXZlSHYzY2loakt0b0xVanBGVlkzZnh0eHFtTUE?oc=5" class="headline-title" target="_blank">שאול מרידור: "נהיה אכזריים מול עסקים שלא יורידו מחירים" - כלכליסט</a>
+        </div>
+    </div>
+</div>
+<div class="outlet-card success">
+    <div class="outlet-header">
+        <a href="https://www.bizportal.co.il" class="outlet-name" target="_blank">Bizportal</a>
+        <span class="status-dot success"></span>
+    </div>
+    <div class="headline">
+        <img src="https://www.bizportal.co.il/t_art1200/giflib/news/rsPhoto/sz_336/%D7%97%D7%99%D7%A1%D7%9B%D7%95%D7%9F_%D7%90%D7%A8%D7%95_%D7%98%D7%95%D7%95%D7%97.jpg" class="headline-thumb" onerror="this.style.display='none'" alt="">
+        <div class="headline-content">
+            <span class="headline-label">top</span>
+            <a href="https://www.bizportal.co.il/longtermsavings/news/article/20056038" class="headline-title" target="_blank">קרנות ההשתלמות הניבו כ-6.3% ב-2026, והמסלול שעוקב אחרי S&P 500 הוביל עם 11.9%</a>
+            <div class="headline-desc">המסלולים המנייתיים עשו 8.7% והפנסיה לחוסכים הצעירים 8.3%. בדצמבר צפויה תשואה ממוצעת של 0.6%, בעיקר בזכות הבורסה בתל אביב</div>
+        </div>
+    </div>
+    <div class="headline">
+        <img src="https://www.bizportal.co.il/t_art1200/giflib/news/rsPhoto/sz_363/bizimg_019dd8369f.jpg" class="headline-thumb" onerror="this.style.display='none'" alt="">
+        <div class="headline-content">
+            <span class="headline-label">markets</span>
+            <a href="https://www.bizportal.co.il/capitalmarket/news/article/20056025" class="headline-title" target="_blank">השבבים מושכים את הדואליות למטה: קמטק צפויה לרדת 1.7%</a>
+            <div class="headline-desc">עשר מתוך 12 הדואליות נעלו בירידה ביום המסחר האחרון של 2026 בניו יורק, ומדד השבבים איבד שם 1.6%</div>
+        </div>
+    </div>
+</div>
+<div class="outlet-card success">
+    <div class="outlet-header">
+        <a href="https://www.ynet.co.il" class="outlet-name" target="_blank">Ynet Economy</a>
+        <span class="status-dot success"></span>
+    </div>
+    <div class="headline">
+        <img src="https://ynet-pic1.yit.co.il/picserver6/crop_images/2026/12/31/yk15006777/yk15006777_0_263_1211_682_0_large.jpg" class="headline-thumb" onerror="this.style.display='none'" alt="">
+        <div class="headline-content">
+            <span class="headline-label">top</span>
+            <a href="https://www.ynet.co.il/economy/article/yokra15006747" class="headline-title" target="_blank">"לא קניתי מוצר מעלי אקספרס ושמתי את הפרצוף שלי": העסק החדש של רותם סלע</a>
+            <div class="headline-desc">אחת הפרזנטוריות המרוויחות בישראל החליטה לעבור לצד השני ולהשקיע מכספה במותג משלה - Better. יחד עם שותפה יהונתן גל היא מספרת על הכניסה לשוק הצפוף של תוספי התזונה, הפגישות העסקיות בסלון ביתה, המחירים הגבוהים והשאיפה להקים אימפריית וולנס כמו גווינת' פאלטרו</div>
+        </div>
+    </div>
+    <div class="headline">
+        <img src="https://ynet-pic1.yit.co.il/picserver6/crop_images/2026/12/29/r1Xc5yWzme/r1Xc5yWzme_0_0_1672_941_0_large.jpg" class="headline-thumb" onerror="this.style.display='none'" alt="">
+        <div class="headline-content">
+            <span class="headline-label">markets</span>
+            <a href="https://www.ynet.co.il/economy/article/rkmwwywfqg" class="headline-title" target="_blank">הבטיחה להחליף את הבשר בעולם – ואיבדה 99% משווייה: הנפילה של ביונד מיט</a>
+            <div class="headline-desc">ביל גייטס וליאונרדו דיקפריו השקיעו בה, מקדונלד'ס פיתחה איתה המבורגר ובוול סטריט היו משוכנעים שהיא תשנה את האופן שבו העולם אוכל. שבע שנים אחרי ההנפקה הסנסציונית, חלוצת תחליפי הבשר מתרסקת. איך הפכה החברה שעשתה כאב ראש אפילו לטבעול לאחת האכזבות הגדולות של תעשיית המזון?</div>
+        </div>
+    </div>
+</div>
+
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-header">
+                <h2 class="section-title">🌍 Global Markets</h2>
+                <span class="section-badge">5 sources</span>
+            </div>
+            <div class="grid">
+<div class="outlet-card success">
+    <div class="outlet-header">
+        <a href="https://www.jpost.com" class="outlet-name" target="_blank">Jerusalem Post Business</a>
+        <span class="status-dot success"></span>
+    </div>
+    <div class="headline">
+        <img src="https://images.jpost.com/image/upload/f_auto,fl_lossy/q_auto/c_fill,g_faces:center,h_720,w_1280/753177" class="headline-thumb" onerror="this.style.display='none'" alt="">
+        <div class="headline-content">
+            <span class="headline-label">top</span>
+            <a href="https://www.jpost.com/business-and-innovation/all-news/article-919953" class="headline-title" target="_blank">Gamblingtalk opens soon – What players will actually get | The Jerusalem Post</a>
+            <div class="headline-desc">Find out what exactly players can expect from being part of an upcoming Gamblingtalk platform. The main value for users in the future online community.</div>
+        </div>
+    </div>
+    <div class="headline">
+        <img src="https://images.jpost.com/image/upload/f_auto,fl_lossy/q_auto/c_fill,g_faces:center,h_720,w_1280/753177" class="headline-thumb" onerror="this.style.display='none'" alt="">
+        <div class="headline-content">
+            <span class="headline-label">markets</span>
+            <a href="https://www.jpost.com/business-and-innovation/all-news/article-919953" class="headline-title" target="_blank">Gamblingtalk opens soon – What players will actually get | The Jerusalem Post</a>
+            <div class="headline-desc">Find out what exactly players can expect from being part of an upcoming Gamblingtalk platform. The main value for users in the future online community.</div>
+        </div>
+    </div>
+</div>
+<div class="outlet-card success">
+    <div class="outlet-header">
+        <a href="https://www.bloomberg.com" class="outlet-name" target="_blank">Bloomberg</a>
+        <span class="status-dot success"></span>
+    </div>
+    <div class="headline">
+        <div class="headline-content">
+            <span class="headline-label">top</span>
+            <a href="https://www.bloomberg.com/news/articles/2027-01-01/wall-street-2027-risks-span-ai-oil-debt-bonds-trump" class="headline-title" target="_blank">Wall Street’s 2027 Risks to Watch Span AI Chaos to Debt Crisis</a>
+        </div>
+    </div>
+    <div class="headline">
+        <div class="headline-content">
+            <span class="headline-label">markets</span>
+            <a href="https://www.bloomberg.com/news/articles/2027-01-01/chinese-court-declares-evergrande-s-main-onshore-unit-bankrupt" class="headline-title" target="_blank">Chinese Court Declares Evergrande’s Main Onshore Unit Bankrupt</a>
+        </div>
+    </div>
+</div>
+<div class="outlet-card success">
+    <div class="outlet-header">
+        <a href="https://www.reuters.com" class="outlet-name" target="_blank">Reuters</a>
+        <span class="status-dot success"></span>
+    </div>
+    <div class="headline">
+        <div class="headline-content">
+            <span class="headline-label">markets</span>
+            <a href="https://news.google.com/rss/articles/CBMie0FVX3lxTE54Z0pIOVdzYjJmaVJvVWxDUmdvSjRBbDhkR0MzQ0Z0dnJnNlE5MW9NajhHYUNPOTJXaTl0YjhyU3NnbmNjd3JxRmkxTXJGRURVWXRYRUFrdEc2Y2pHa0x6aWFxdkJVem5XUHFkYkhLVV9CcjVNNVBmdEtEWQ?oc=5" class="headline-title" target="_blank">Markets in 2026: Bombs, bonds and bots</a>
+        </div>
+    </div>
+</div>
+<div class="outlet-card success">
+    <div class="outlet-header">
+        <a href="https://www.wsj.com" class="outlet-name" target="_blank">Wall Street Journal</a>
+        <span class="status-dot success"></span>
+    </div>
+    <div class="headline">
+        <div class="headline-content">
+            <span class="headline-label">top</span>
+            <a href="https://news.google.com/rss/articles/CBMigAFBVV95cUxPZjgwS0NPaUpDaW5qdjlnakpxaDZocWJyNDZJWXZFZlh4djd2RGloTlBhbkFfaGtFUVlfV1E2MWV6a0lzemV4UkhIMGYtY2RBNG96ZzlxU1hmeHNPLThNZXN6ejVnWDRzczhCSVgwSjl1amlnd2VhS0ZrSlRuRnkwWQ?oc=5" class="headline-title" target="_blank">Financial Services Roundup: Market Talk</a>
+        </div>
+    </div>
+    <div class="headline">
+        <div class="headline-content">
+            <span class="headline-label">markets</span>
+            <a href="https://news.google.com/rss/articles/CBMioAFBVV95cUxPYVhIeFd3TWdoWE5jOW40VDktZ1dSSnlseXJzNUh5dExoY2pCU3hGWVU4QU1GMWpZNHBMV0dnZ0NGV2J3WnlMLXdUN2hrR2tqRDJ1SWktRDB6YXRkQUdGU3owOG9SVmJJd0JmOW5ZSEJkczVVUnJyNHQwTnROOFZPLUgtZVZ6OE1fY0c3ZUp2VURJVUhOc2kweEFHUGZfV25J?oc=5" class="headline-title" target="_blank">Oil Futures Fall as Market Shrugs Off U.S. Strike on Cuba</a>
+        </div>
+    </div>
+</div>
+<div class="outlet-card success">
+    <div class="outlet-header">
+        <a href="https://www.cnbc.com" class="outlet-name" target="_blank">CNBC</a>
+        <span class="status-dot success"></span>
+    </div>
+    <div class="headline">
+        <img src="https://image.cnbcfm.com/api/v1/image/108579599-1798731210337-gettyimages-2312405574-anotherday54819164_vrecgilf.jpeg?v=1798731292&w=1920&h=1080" class="headline-thumb" onerror="this.style.display='none'" alt="">
+        <div class="headline-content">
+            <span class="headline-label">top</span>
+            <a href="https://www.cnbc.com/2026/12/31/stock-market-next-week-outlook-for-jan-4-8-2027.html" class="headline-title" target="_blank">No Santa and a death cross: 2027 trading kicks off next week on tough footing</a>
+            <div class="headline-desc">Investors are bracing themselves for a rough start to the new year, until they get some clarity on a few fronts.</div>
+        </div>
+    </div>
+    <div class="headline">
+        <img src="https://image.cnbcfm.com/api/v1/image/108579717-17987464481798746445-50586537213-1080pnbcnews.jpg?v=1798746447&w=1920&h=1080" class="headline-thumb" onerror="this.style.display='none'" alt="">
+        <div class="headline-content">
+            <span class="headline-label">markets</span>
+            <a href="https://www.cnbc.com/video/2026/12/31/ai-boom-is-having-a-negative-impact-on-housing-says-moodys-mark-zandi.html" class="headline-title" target="_blank">AI boom is having a negative impact on housing, says Moody's Mark Zandi</a>
+            <div class="headline-desc">Mark Zandi, Moody’s Analytics chief economist, joins 'Power Lunch' to discuss why he says the stronger the AI boom the weaker the housing market.</div>
+        </div>
+    </div>
+</div>
+
+            </div>
+        </section>
+
+    </div>
+</body>
+</html>
